@@ -1,0 +1,38 @@
+# Commit Message 模板
+# 使用方法: git config commit.template .gitmessage
+
+# <type>(<scope>): <subject>
+# 
+# <body>
+# 
+# <footer>
+
+# Type 必须是以下之一:
+# - feat: 新功能
+# - fix: 修复bug
+# - docs: 文档更新
+# - style: 代码格式(不影响代码运行)
+# - refactor: 重构
+# - perf: 性能优化
+# - test: 测试相关
+# - chore: 构建过程或辅助工具变动
+# - ci: CI配置文件和脚本的变动
+#
+# Scope 是可选的，表示影响范围，例如:
+# - model: 模型相关
+# - data: 数据处理相关
+# - training: 训练相关
+# - utils: 工具函数相关
+#
+# Subject 是简短的描述:
+# - 使用祈使句，现在时态："add" 而不是 "added" 或 "adds"
+# - 不要大写首字母
+# - 结尾不要加句号
+#
+# Body 是详细描述:
+# - 说明为什么做这个改动，以及改动的内容
+# - 每行不超过 72 字符
+#
+# Footer 是可选的:
+# - 关闭 Issue: Closes #123
+# - 不兼容的改动: BREAKING CHANGE: 描述

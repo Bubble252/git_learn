@@ -1,0 +1,58 @@
+#!/bin/bash
+# Pre-commit Hook
+# 在提交前自动执行代码检查和格式化
+
+echo "🔍 Running pre-commit checks..."
+
+# 检查 Python 环境
+if ! command -v python &> /dev/null; then
+    echo "❌ Python is not installed"
+    exit 1
+fi
+
+# 获取暂存的 Python 文件
+STAGED_PY_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep '\.py$')
+
+if [ -z "$STAGED_PY_FILES" ]; then
+    echo "✅ No Python files to check"
+    exit 0
+fi
+
+echo "📝 Checking ${STAGED_PY_FILES}"
+
+# 检查是否安装了必要的工具
+REQUIRED_TOOLS=("black" "isort" "flake8")
+MISSING_TOOLS=()
+
+for tool in "${REQUIRED_TOOLS[@]}"; do
+    if ! command -v $tool &> /dev/null; then
+        MISSING_TOOLS+=($tool)
+    fi
+done
+
+if [ ${#MISSING_TOOLS[@]} -ne 0 ]; then
+    echo "⚠️  Warning: Missing tools: ${MISSING_TOOLS[*]}"
+    echo "   Install with: pip install ${MISSING_TOOLS[*]}"
+    echo "   Skipping code quality checks..."
+    exit 0
+fi
+
+# 代码格式化
+echo "🎨 Formatting code with black..."
+black $STAGED_PY_FILES --quiet
+
+echo "📦 Sorting imports with isort..."
+isort $STAGED_PY_FILES --quiet
+
+# 代码检查
+echo "🔎 Checking code with flake8..."
+if ! flake8 $STAGED_PY_FILES --max-line-length=100 --ignore=E203,W503; then
+    echo "❌ flake8 found issues. Please fix them before committing."
+    exit 1
+fi
+
+# 重新添加格式化后的文件
+git add $STAGED_PY_FILES
+
+echo "✅ Pre-commit checks passed!"
+exit 0
